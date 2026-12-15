@@ -20,7 +20,7 @@ const rules = [
     input: emailInput,
     message: "Имэйл хаяг буруу байна",
     // тэмдэгт + @ + тэмдэгт + . + тэмдэгт
-    isValid: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+    isValid: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
   },
   {
     input: phoneInput,
@@ -69,10 +69,24 @@ form.addEventListener("submit", (event) => {
   }
 });
 
+// Утасны талбарт зөвхөн тоо бичигдэнэ, хамгийн ихдээ 8 орон
+phoneInput.addEventListener("input", () => {
+  phoneInput.value = phoneInput.value.replace(/\D/g, "").slice(0, 8);
+});
+
 // Хэрэглэгч засаж эхлэхэд тухайн талбарын алдааг арилгана
 rules.forEach((rule) => {
   rule.input.addEventListener("input", () => {
     showError(rule.input, "");
     successMessage.hidden = true;
+  });
+});
+
+// Талбараас гарахад шалгана (товч дарахаас өмнө ч алдаа харагдана)
+rules.forEach((rule) => {
+  rule.input.addEventListener("blur", () => {
+    if (rule.input.value !== "") {
+      validateField(rule);
+    }
   });
 });
